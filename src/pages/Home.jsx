@@ -22,8 +22,8 @@ function Home() {
                 <SupportJob />
             </section>
             <section id="project">
-                <Project project={project} tombol="Kunjungi Website" sectionName="Project"/>
-                <Project project={dummyProjectFinal} tombol="Lihat Selengkapnya" sectionName="Project Dummy"/>
+                <Project project={project} tombol="Kunjungi Website" sectionName="Project" isDummy={false} />
+                <Project project={dummyProjectFinal} tombol="Lihat Selengkapnya" sectionName="Project Dummy" isDummy={true} />
                 <DesignGrafis sectionName="Design Grafis" data={finalDesignGrafis} />
             </section>
             <section id="sertifikat-pelatihan">
