@@ -7,7 +7,7 @@ function Project(props) {
 
     useEffect(() => {
         async function ambilData(){
-            const {data,error} = await supabase.from("projects").select("*").eq("is_dummy", props.isDummy);
+            const {data,error} = await supabase.from("projects").select("*").eq("is_dummy", props.isDummy).order("id");
             if (error) {
                 console.error(error);
             } else {
@@ -35,7 +35,7 @@ function Project(props) {
                                     <p className="font-body text-base">{item.description}</p>
                                     <a href={item.link} className="bg-accent w-2xs px-6 py-4 mt-6 rounded-2xl text-center">{props.tombol}</a>
                                 </div>
-                                <img src={item.image_url} alt="" className="size-85" />
+                                {item.image_url && <img src={item.image_url} alt={item.title} className="size-85" />}
                             </div>
                         </motion.div>
                         )

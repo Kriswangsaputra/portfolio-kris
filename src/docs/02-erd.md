@@ -36,7 +36,8 @@ erDiagram
         text description "Rincian tugas, Nullable"
         text company "Nama perusahaan, Not Null"
         boolean is_main "Default false, Nullable"
-        text image_url "URL logo atau icon, Nullable"
+        text image_url "URL logo perusahaan, Nullable"
+        text icon_name "Nama ikon react-icons, Nullable"
         timestamptz created_at "Default now, Not Null"
     }
 

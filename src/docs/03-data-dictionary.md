@@ -35,6 +35,7 @@ Menyimpan riwayat pengalaman kerja utama (*main job*) dan peran pendukung (*supp
 | `is_main` | `boolean` | `NULL` | `false` | Penanda posisi (`true` = Main Job, `false` = Support Job). |
 | `image_url` | `text` | `NULL` | - | URL publik logo perusahaan atau string nama ikon (`react-icons`). |
 | `created_at` | `timestamptz` | `NOT NULL` | `now()` | Waktu pencatatan data dibuat. |
+| `icon_name` | `text` | `NULL` | - | Nama ikon react-icons |
 
 ---
 
