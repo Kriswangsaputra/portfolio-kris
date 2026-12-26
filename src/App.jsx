@@ -4,6 +4,7 @@ import Footer from "./components/Footer";
 import Home from "./pages/Home";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminLogin from "./pages/AdminLogin";
+import ProtectedRoute from "./components/ProtectedRoute";
 import { auroraConfig } from "./data";
 import { Route, Routes, useLocation } from "react-router";
 import GaleriDesign from "./pages/GaleriDesign";
@@ -24,7 +25,12 @@ function App(){
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/galeri-design" element={<GaleriDesign />} />
-                <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/admin" element=
+                {
+                    <ProtectedRoute>
+                        <AdminDashboard />
+                    </ProtectedRoute>
+                } />
                 <Route path="/admin/login" element={<AdminLogin />} />
             </Routes>
             <Footer />

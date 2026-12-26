@@ -1,4 +1,4 @@
-import {navigate} from "react-router";
+import {Navigate} from "react-router";
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
 
@@ -8,17 +8,16 @@ function ProtectedRoute({ children }) {
 
     useEffect(() => {
         async function checkSession() {
-            const { data: { session } } = await supabase.auth.getSession();
-            setSession(session);
+            const {data} = await supabase.auth.getSession();
+            setSession(data.session);
             setLoading(false);
         }
         checkSession();
     }, []);
 
     if (loading) return null;
-    if (!session) {
-        navigate("/admin/login");
-        return null;
-    }
+    if (!session) return <Navigate to="/admin/login" replace />;
     return children;
 }
+
+export default ProtectedRoute;
