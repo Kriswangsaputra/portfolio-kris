@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
-import { MdAdd, MdEdit, MdDelete, MdNavigateNext, MdNavigateBefore, MdSearch, MdClose, MdImage, MdCheckCircle, MdCancel } from "react-icons/md";
+import { MdAdd, MdEdit, MdDelete, MdNavigateNext, MdNavigateBefore, MdSearch, MdClose, MdImage, MdCheckCircle, MdCancel, MdCloudUpload } from "react-icons/md";
 
 function AdminProjects() {
     const [projects, setProjects] = useState([]);
@@ -15,6 +15,48 @@ function AdminProjects() {
     const [isDummy, setIsDummy] = useState(false)
     const [idEdit, setIdEdit] = useState(null)
     const [menyimpan, setMenyimpan] = useState(false)
+
+    // state fileGambar
+    const [fileGambar, setFileGambar] = useState(null)
+    const [pratinjau, setPratinjau] = useState(null)
+
+    // handil pilih gambar dan pratinjau
+    function handlePilihGambar(e){
+        const file = e.target.files[0];
+        if (!file) {
+            return
+        }else {
+            setFileGambar(file);
+            setPratinjau(URL.createObjectURL(file));
+        }
+    }
+
+    // function upload gambar
+    async function uploadGambar(file) {
+        
+        // ambil ekstensi image
+        const extensi = file.name.split(".").pop().toLowerCase();
+
+        // rename gambar
+        const path = `projects/${Date.now()}.${extensi}`
+
+        // unggah ke bucket
+        const {error} = await supabase.storage
+        .from("portfolio-media")
+        .upload(path, file)
+
+        if (error) {
+            console.log(error);
+            return null;
+        }
+
+        // ambil alamat publik
+        const {data} = supabase.storage
+        .from("portfolio-media")
+        .getPublicUrl(path)
+
+        return data.publicUrl;
+    }
     
     // state popup hapus
     const [hapusId, setHapusId] = useState(null);
@@ -55,6 +97,24 @@ function AdminProjects() {
         // proses menyimpan, user harus menunggu
         setMenyimpan(true);
 
+        // image url
+        let imageUrl = null;
+
+        // upload image nya dulu
+        if (fileGambar) {
+            imageUrl = await uploadGambar(fileGambar);
+
+            if(!imageUrl) {
+                setMenyimpan(false);
+                tampilNotifikasi("gagal", "Gambar gagal diunggah!");
+                return
+            }
+        }
+
+        // object
+        const dataProject = {title, description, link, is_dummy : isDummy};
+        if (imageUrl) dataProject.image_url = imageUrl;
+
         // variabel respons
         let respon;
 
@@ -62,12 +122,12 @@ function AdminProjects() {
         if(idEdit) {
             respon = await supabase
             .from("projects")
-            .update({title : title, description : description, link : link, is_dummy : isDummy})
+            .update(dataProject)
             .eq("id", idEdit)
         } else {
             respon = await supabase 
             .from("projects")
-            .insert({title, description, link, is_dummy : isDummy});
+            .insert(dataProject);
         }
 
         // proses menyimpan selesai
@@ -145,6 +205,8 @@ function AdminProjects() {
         setIsDummy(project.is_dummy);   
         setIdEdit(project.id);
         setTambahProject(true);
+        setFileGambar(null);
+        setPratinjau(project.image_url || null);
     }
 
     // fungsi buka tambah
@@ -155,6 +217,8 @@ function AdminProjects() {
         setIsDummy(false);   
         setIdEdit(null);
         setTambahProject(true);
+        setFileGambar(null);
+        setPratinjau(null);
     }
         
 
@@ -379,6 +443,41 @@ function AdminProjects() {
                                     onChange={(e) => setLink(e.target.value)}
                                     />
                                 </div>
+
+                                {/* input Gambar */}
+                                <div>
+                                    <label className="mb-1.5 block text-xs font-semibold text-indigo-950">
+                                        Gambar Project
+                                    </label>
+
+                                    <label
+                                        htmlFor="project-image"
+                                        className="group flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-indigo-200/80 bg-indigo-50/30 px-4 py-6 text-center transition-all duration-200 hover:-translate-y-0.5 hover:border-[#6482E6] hover:bg-white hover:shadow-[0_4px_14px_-2px_rgba(100,130,230,0.2)]"
+                                    >
+                                        {pratinjau ? (<><img src={pratinjau} alt="Pratinjau" className="object-cover rounded-xl w-32"/> <p className="mt-1 text-xs text-slate-400">
+                                            Klik gambar untuk mengganti
+                                        </p> </>) : (<><div className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100/80 text-[#6482E6] transition-transform duration-200 group-hover:scale-110">
+                                            <MdCloudUpload className="text-xl" />
+                                        </div>
+
+                                        <p className="text-sm font-medium text-indigo-950">
+                                            Klik untuk unggah gambar
+                                        </p>
+                                        <p className="mt-1 text-xs text-slate-400">
+                                            PNG, JPG, atau WEBP (Maks. 2MB)
+                                        </p></> )}
+                                        
+
+                                        <input
+                                            id="project-image"
+                                            type="file"
+                                            accept="image/*"
+                                            className="hidden"
+                                            onChange={handlePilihGambar}
+                                        />
+                                    </label>
+                                </div>
+
 
                                 {/* inputan isDummy */}
                                 <div>
