@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../lib/supabaseClient";
-import { MdAdd, MdEdit, MdDelete, MdNavigateNext, MdNavigateBefore, MdSearch, MdClose, MdImage } from "react-icons/md";
+import { MdAdd, MdEdit, MdDelete, MdNavigateNext, MdNavigateBefore, MdSearch, MdClose, MdImage, MdCheckCircle, MdCancel } from "react-icons/md";
 
 function AdminProjects() {
     const [projects, setProjects] = useState([]);
@@ -23,6 +23,11 @@ function AdminProjects() {
 
     // state notifikasi berhasil dan gagal
     const [notifikasi, setNotifikasi] = useState(null);
+
+    function tampilNotifikasi(tipe, text){
+        setNotifikasi({tipe,text});
+        setTimeout(()=> setNotifikasi(null), 3000);
+    }
 
     const hasil = projects.filter((item) => 
         (item.title || "").toLowerCase().includes(kataKunci.toLowerCase())
@@ -73,10 +78,7 @@ function AdminProjects() {
             console.log(respon.error);
 
             // notifikasi
-            setNotifikasi({tipe:"gagal", text: idEdit? "Project gagal diupdate!" : "Project gagal ditambahkan!"})
-            const timer = setTimeout(() => {
-                setNotifikasi(null)
-            }, 3000);
+            tampilNotifikasi("gagal", idEdit ? "Project gagal diupdate!" : "Project gagal ditambahkan!")
 
             // menghentikan program
             return
@@ -94,10 +96,7 @@ function AdminProjects() {
             setTambahProject(false)
 
             // notifikasi
-            setNotifikasi({tipe:"sukses", text: idEdit? "Project berhasil diupdate!" : "Project berhasil ditambahkan!"})
-            const timer = setTimeout(() => {
-                setNotifikasi(null)
-            }, 3000);
+            tampilNotifikasi("sukses", idEdit ? "Project berhasil diupdate!" : "Project berhasil ditambahkan!")
         }
     }
 
@@ -121,11 +120,7 @@ function AdminProjects() {
             console.log(error);
 
             // notifikasi
-            setNotifikasi({tipe:"gagal", text:"Project gagal dihapus!"})
-
-            const timer = setTimeout(() => {
-                setNotifikasi(null)
-            }, 3000);
+            tampilNotifikasi("gagal", "Project gagal dihapus!")
 
             return
         } else {
@@ -137,11 +132,7 @@ function AdminProjects() {
             fetchProjects();
 
             // notifikasi
-            setNotifikasi({tipe:"sukses", text:"Project berhasil dihapus!"})
-            const timer = setTimeout(() => {
-                setNotifikasi(null)
-            }, 3000);
-
+            tampilNotifikasi("sukses", "Project berhasil dihapus!")
         }
     }
 
@@ -324,7 +315,7 @@ function AdminProjects() {
                                 {idEdit ? "Edit Project" : "Tambah Project"}
                                 </h3>
                                 <p className="mt-1 text-xs text-slate-500">
-                                Isi detail singkat di bawah untuk menambahkan project.
+                                {idEdit ? "Ubah sesuai dengan data yang ingin diupdate" : "Isi detail singkat di bawah untuk menambahkan project."}
                                 </p>
                             </div>
                             
@@ -525,8 +516,9 @@ function AdminProjects() {
                         {/* header */}
                         <div className="flex items-center justify-center">
                             <div className="flex flex-col gap-1 items-center">
-                                <h3 className={`text-lg font-bold ${ notifikasi.tipe === "gagal" ? "text-[#ff0000]" : "text-[#13c219]"}`}>
-                                    {notifikasi.tipe}
+                                {notifikasi.tipe === "sukses" ? <MdCheckCircle className="text-8xl font-extrabold text-green-500 animate-bounce"/> : <MdCancel className="text-8xl font-extrabold text-red-500 animate-bounce"/>}
+                                <h3 className={`text-lg font-bold ${ notifikasi.tipe === "gagal" ? "text-red-500" : "text-green-500"}`}>
+                                    {notifikasi.tipe === "sukses" ? "Sukses" : "Gagal"}
                                 </h3>
                                 <p className="text-xs text-slate-500">
                                     {notifikasi.text}
