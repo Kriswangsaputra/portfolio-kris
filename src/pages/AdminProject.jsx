@@ -4,8 +4,6 @@ import {
   MdAdd,
   MdEdit,
   MdDelete,
-  MdNavigateNext,
-  MdNavigateBefore,
   MdSearch,
   MdClose,
   MdImage,
@@ -15,6 +13,8 @@ import NotifikasiModal from "../components/NotifikasiModal";
 import KonfirmasiHapus from "../components/KonfirmasiHapus";
 import uploadGambar from "../lib/uploadGambar";
 import Pagination from "../components/Pagination";
+import { FolderKanban, FlaskConical, CheckCircle2 } from "lucide-react";
+import KartuRingkasan from "../components/KartuRingkasan";
 
 function AdminProjects() {
   const [projects, setProjects] = useState([]);
@@ -213,8 +213,14 @@ function AdminProjects() {
     fetchProjects();
   }, []);
 
+  // query card
+  let totalProject = projects.length;
+  let totalDummy = projects.filter((item) => item.is_dummy).length;
+  let totalAsli = totalProject - totalDummy;
+
   return (
     <div className="flex flex-col gap-2 min-h-[85vh]">
+      {/* Header */}
       <div className="flex justify-between items-center bg-slate-100 rounded-lg p-6">
         <div>
           <h1 className="text-3xl font-bold mb-4 text-accent">
@@ -237,6 +243,35 @@ function AdminProjects() {
           Tambah Project
         </button>
       </div>
+
+      {/* Overview Card */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+        <KartuRingkasan
+          judul="Total Project"
+          angka={totalProject}
+          keterangan="Semua project terdaftar"
+          icon={FolderKanban}
+          warna="bg-gradient-to-br from-[#6B8AFD] via-[#84A0FE] to-[#A6BCFF]"
+        />
+
+        <KartuRingkasan
+          judul="Project Dummy"
+          angka={totalDummy}
+          keterangan="Latihan & eksplorasi"
+          icon={FlaskConical}
+          warna="bg-gradient-to-br from-[#8E7CFF] via-[#A697FF] to-[#C2B8FF]"
+        />
+
+        <KartuRingkasan
+          judul="Project Asli"
+          angka={totalAsli}
+          keterangan="Live &amp; production"
+          icon={CheckCircle2}
+          warna="bg-gradient-to-br from-[#56B8E6] via-[#74C9F0] to-[#9DDAFA]"
+        />
+      </div>
+
+      {/* Main Content */}
       <div className="bg-slate-100 rounded-lg p-6 overflow-x-auto flex flex-col gap-4">
         {/* pagination */}
         <div className="flex justify-between items-center">

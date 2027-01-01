@@ -7,6 +7,7 @@ import { Route, Routes } from "react-router";
 import GaleriDesign from "./pages/GaleriDesign";
 import PublicLayout from "./layouts/PublicLayout";
 import AdminLayout from "./layouts/AdminLayout";
+import AdminExperiences from "./pages/AdminExperiences";
 
 
 function App(){
@@ -19,6 +20,7 @@ function App(){
             <Route path="/admin" element={<ProtectedRoute><AdminLayout /></ProtectedRoute>}>
                 <Route index element={<AdminDashboard />} />
                 <Route path="projects" element={<AdminProjects />} />
+                <Route path="experiences" element={<AdminExperiences />} />
             </Route>
             <Route path="/admin/login" element={<AdminLogin />} />
         </Routes>
